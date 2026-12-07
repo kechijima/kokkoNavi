@@ -113,6 +113,12 @@ service cloud.firestore {
       allow read, write: if isAdmin();
     }
 
+    // リッチメニュー設定（LIFF ID・公式WebサイトURL等、秘匿情報は含まない）
+    // LIFFページ側が自分のLIFF IDを取得するために未認証でも読み取りを許可する
+    match /settings/richmenu {
+      allow read: if true;
+    }
+
     // 管理者情報（管理者のみ）
     match /admins/{adminId} {
       allow read, write: if isAdmin();

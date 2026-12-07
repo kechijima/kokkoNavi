@@ -449,8 +449,18 @@ const loadDiagnoses = async (): Promise<boolean> => {
 
 onMounted(async () => {
   try {
-    // 診断ページ専用のLIFF IDで初期化する（URLがこのLIFFで開かれるため）
-    const liffId = (config.public.liffDiagnosisId as string) || '2005378903-AQ6v2XZx'
+    // 診断LIFF IDはビルド時の環境変数(LIFF_DIAGNOSIS_ID)ではなく、
+    // 管理画面「リッチメニュー」設定（Firestore）の値を優先する。
+    // 環境変数はGitHub Secretsの設定・再デプロイが必要になり、管理画面で
+    // 保存しただけでは反映されないため、設定漏れによる事故を避ける。
+    let liffId = ''
+    try {
+      const richmenuSnap = await getDoc(doc(db, 'settings', 'richmenu'))
+      liffId = (richmenuSnap.data() as any)?.liffDiagnosisId ?? ''
+    } catch (e) {
+      console.warn('リッチメニュー設定の取得に失敗:', e)
+    }
+    if (!liffId) liffId = (config.public.liffDiagnosisId as string) || '2005378903-AQ6v2XZx'
     if (!liffId) {
       errorMessage.value = 'LIFF IDが設定されていません'
       status.value = 'error'

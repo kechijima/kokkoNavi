@@ -300,7 +300,18 @@ const loadForms = async (): Promise<boolean> => {
 
 onMounted(async () => {
   try {
-    const liffId = (config.public.liffInquiryId as string) || ''
+    // 問い合わせLIFF IDはビルド時の環境変数(LIFF_INQUIRY_ID)ではなく、
+    // 管理画面「リッチメニュー」設定（Firestore）の値を優先する。
+    // 環境変数はGitHub Secretsの設定・再デプロイが必要になり、管理画面で
+    // 保存しただけでは反映されないため、設定漏れによる事故を避ける。
+    let liffId = ''
+    try {
+      const richmenuSnap = await getDoc(doc(db, 'settings', 'richmenu'))
+      liffId = (richmenuSnap.data() as any)?.liffInquiryId ?? ''
+    } catch (e) {
+      console.warn('リッチメニュー設定の取得に失敗:', e)
+    }
+    if (!liffId) liffId = (config.public.liffInquiryId as string) || ''
     if (!liffId) {
       errorMessage.value = 'LIFF IDが設定されていません'
       status.value = 'error'
