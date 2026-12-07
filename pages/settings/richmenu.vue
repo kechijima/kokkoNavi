@@ -35,6 +35,15 @@
         </p>
       </div>
 
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1.5">問い合わせ LIFF ID</label>
+        <input v-model="config.liffInquiryId" type="text" class="input" placeholder="例: 2005378903-XXXXXXXX" />
+        <p class="text-xs text-gray-400 mt-1">
+          LINE Developersで <code class="bg-gray-100 px-1 rounded">https://kokkonavi.web.app/liff/inquiry</code> をエンドポイントにしたLIFFアプリを作成し、そのLIFF IDを入力してください。
+          あわせてGitHubリポジトリのSecretsに <code class="bg-gray-100 px-1 rounded">LIFF_INQUIRY_ID</code> として同じ値を設定してください（フォーム画面の初期化に使われます）。
+        </p>
+      </div>
+
       <button @click="saveConfig" class="btn-primary" :disabled="saving">
         {{ saving ? '保存中...' : '設定を保存' }}
       </button>
@@ -198,6 +207,7 @@ const config = ref({
   liffProfileId: '2005378903-LXWyy1H1',
   liffOnboardingId: '2005378903-vm7jt4ke',
   liffDiagnosisId: '2005378903-AQ6v2XZx',
+  liffInquiryId: '',
   kosodateCategoryLinks: {} as Record<string, string>,
 })
 
@@ -250,6 +260,7 @@ onMounted(async () => {
       liffProfileId: data.liffProfileId ?? config.value.liffProfileId,
       liffOnboardingId: data.liffOnboardingId ?? config.value.liffOnboardingId,
       liffDiagnosisId: data.liffDiagnosisId ?? config.value.liffDiagnosisId,
+      liffInquiryId: data.liffInquiryId ?? config.value.liffInquiryId,
       kosodateCategoryLinks: data.kosodateCategoryLinks ?? {},
     }
   }

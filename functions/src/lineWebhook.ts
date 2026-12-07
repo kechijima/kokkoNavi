@@ -620,6 +620,89 @@ async function handleDiagnosisMenu(event: PostbackEvent | MessageEvent, client: 
   })
 }
 
+// 指定した問い合わせフォーム(formId)のLIFF URLを取得（settings/richmenuの専用LIFF ID）
+async function getInquiryUrl(formId: string): Promise<string> {
+  let liffId = ''
+  try {
+    const snap = await db.collection('settings').doc('richmenu').get()
+    liffId = snap.exists ? ((snap.data()?.liffInquiryId as string) ?? '') : ''
+  } catch (e) {
+    console.warn('問い合わせLIFF ID取得失敗:', e)
+  }
+  return liffId ? `https://liff.line.me/${liffId}?formId=${formId}` : ''
+}
+
+// 「問い合わせ」メニュー → 有効なフォームの一覧を提示する（0件:準備中、1件:直接開く、複数件:選択肢を提示）
+async function handleInquiryMenu(event: PostbackEvent | MessageEvent, client: messagingApi.MessagingApiClient) {
+  const snap = await db.collection('inquiry_forms').where('isActive', '==', true).get()
+  const forms = snap.docs
+    .map(d => ({ id: d.id, ...d.data() } as any))
+    .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+
+  if (forms.length === 0) {
+    await client.replyMessage({
+      replyToken: event.replyToken,
+      messages: [{ type: 'text', text: '📮 現在お問い合わせフォームをご用意できていません🙇\nまた後日ご確認ください！' }],
+    })
+    return
+  }
+
+  const firstUrl = await getInquiryUrl(forms[0].id)
+  if (!firstUrl) {
+    await client.replyMessage({
+      replyToken: event.replyToken,
+      messages: [{ type: 'text', text: '📮 お問い合わせフォームの準備中です🙇\nまた後日ご確認ください！' }],
+    })
+    return
+  }
+
+  if (forms.length === 1) {
+    await client.replyMessage({
+      replyToken: event.replyToken,
+      messages: [{
+        type: 'template',
+        altText: forms[0].title ?? 'お問い合わせ',
+        template: {
+          type: 'buttons',
+          text: forms[0].description || '📮 お問い合わせはこちらのフォームからお願いします！',
+          actions: [
+            { type: 'uri', label: `📮 ${(forms[0].title ?? 'お問い合わせ').substring(0, 18)}`, uri: firstUrl },
+          ],
+        },
+      }]
+    })
+    return
+  }
+
+  // 複数のフォームがある場合は一覧から選んでもらう
+  const bubbles = await Promise.all(forms.slice(0, 10).map(async (f) => {
+    const inquiryUrl = await getInquiryUrl(f.id)
+    return {
+      type: 'bubble', size: 'kilo',
+      body: {
+        type: 'box', layout: 'vertical', paddingAll: 'xl',
+        contents: [
+          { type: 'text', text: '📮 お問い合わせ', size: 'xs', color: '#FF8C61' },
+          { type: 'text', text: f.title || 'お問い合わせ', weight: 'bold', size: 'sm', wrap: true, color: '#333333', margin: 'sm' },
+          { type: 'text', text: f.description || 'こちらからお問い合わせください', size: 'xs', wrap: true, color: '#666666', margin: 'sm' },
+        ],
+      },
+      footer: {
+        type: 'box', layout: 'vertical', paddingAll: 'lg',
+        contents: [{ type: 'button', height: 'sm', style: 'primary', color: '#FF8C61', action: { type: 'uri', label: '入力する', uri: inquiryUrl } }],
+      },
+    }
+  }))
+
+  await client.replyMessage({
+    replyToken: event.replyToken,
+    messages: [
+      { type: 'text', text: '📮 どちらのお問い合わせですか？\n気になるものを選んでください👇' },
+      { type: 'flex', altText: 'お問い合わせ', contents: { type: 'carousel', contents: bubbles } } as any,
+    ],
+  })
+}
+
 // ─── Postback（リッチメニューボタン） ───────────
 
 async function handlePostback(event: PostbackEvent, client: messagingApi.MessagingApiClient) {
@@ -792,6 +875,11 @@ async function handlePostback(event: PostbackEvent, client: messagingApi.Messagi
       await handleDiagnosisMenu(event, client)
       break
 
+    // 問い合わせ → 有効なフォームの一覧（または単一フォーム）を案内
+    case 'inquiry':
+      await handleInquiryMenu(event, client)
+      break
+
     // 準備中の機能（子育てサポートメニューの一部ボタン）
     case 'coming_soon':
       await client.replyMessage({
@@ -949,6 +1037,8 @@ async function handleMessage(event: MessageEvent, client: messagingApi.Messaging
     'よくある質問': () => handleFaq(event, client),
     'イベント': () => handleEventSearch(event, client, {}),
     '診断': () => handleDiagnosisMenu(event, client),
+    '問い合わせ': () => handleInquiryMenu(event, client),
+    'お問い合わせ': () => handleInquiryMenu(event, client),
     '公式Webサイト': async () => {
       await client.replyMessage({
         replyToken: event.replyToken,

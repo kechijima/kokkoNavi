@@ -60,6 +60,7 @@ jobs:
           FIREBASE_APP_ID: ${{ secrets.FIREBASE_APP_ID }}
           LIFF_ID: ${{ secrets.LIFF_ID }}
           LIFF_PROFILE_ID: ${{ secrets.LIFF_PROFILE_ID }}
+          LIFF_INQUIRY_ID: ${{ secrets.LIFF_INQUIRY_ID }}
 
       # ── Firebase デプロイ（Functions・先に実行し失敗を検知） ─
       # firebase-tools は一部Functionsの更新に失敗してもexit 0を返すため、

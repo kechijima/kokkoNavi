@@ -107,6 +107,7 @@ const navItems = [
   { path: '/segments', label: 'セグメント管理', icon: '🎯' },
   { path: '/broadcasts', label: '配信管理', icon: '📢' },
   { path: '/diagnostics', label: '診断履歴', icon: '🧭' },
+  { path: '/inquiries', label: '問い合わせ一覧', icon: '📮' },
 ]
 
 const settingsItems = [
@@ -116,6 +117,7 @@ const settingsItems = [
   { path: '/settings/richmenu', label: 'リッチメニュー', icon: '📱' },
   { path: '/settings/onboarding', label: 'オンボーディング設定', icon: '🔧' },
   { path: '/settings/diagnosis', label: 'おすすめ診断管理', icon: '🧭' },
+  { path: '/settings/inquiry-forms', label: '問い合わせフォーム管理', icon: '📮' },
   { path: '/settings/admins', label: '管理者設定', icon: '👤' },
 ]
 

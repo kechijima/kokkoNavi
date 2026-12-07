@@ -73,6 +73,18 @@ service cloud.firestore {
       allow read, update, delete: if isAdmin();
     }
 
+    // 問い合わせフォーム（管理者のみ書き込み、LIFFから読み取り可）
+    match /inquiry_forms/{formId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // 問い合わせ回答（LIFFから作成可・管理者のみ閲覧）
+    match /inquiries/{inquiryId} {
+      allow create: if true;
+      allow read, update, delete: if isAdmin();
+    }
+
     // タグマスター（管理者のみ）
     match /tags/{tagId} {
       allow read, write: if isAdmin();
