@@ -815,6 +815,7 @@ async function handlePostback(event: PostbackEvent, client: messagingApi.Messagi
           text: '💬 どのようなことについてのご相談ですか？\n下から選んでください👇',
           quickReply: {
             items: [
+              { type: 'action', action: { type: 'postback', label: '📮 お問い合わせフォーム', data: 'action=inquiry', displayText: 'お問い合わせフォーム' } },
               { type: 'action', action: { type: 'postback', label: 'アプリの使い方', data: 'action=consult_topic&t=usage', displayText: 'アプリの使い方について' } },
               { type: 'action', action: { type: 'postback', label: 'チャット/オンライン相談', data: 'action=consult_topic&t=consult', displayText: 'チャット相談やオンライン相談について' } },
               { type: 'action', action: { type: 'postback', label: '配信コンテンツ', data: 'action=consult_topic&t=content', displayText: '配信されるコンテンツについて' } },
