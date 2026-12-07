@@ -195,11 +195,14 @@ const saveForm = async () => {
       description: form.value.description.trim(),
       thanksMessage: form.value.thanksMessage.trim(),
       order: form.value.order,
-      fields: form.value.fields.map(f => ({
-        ...f,
-        label: f.label.trim(),
-        options: f.options?.map(o => o.trim()).filter(o => o),
-      })),
+      fields: form.value.fields.map(f => {
+        const field: Field = { id: f.id, label: f.label.trim(), type: f.type, required: f.required }
+        // text/textareaにはoptionsを持たせない（undefinedはFirestoreが受け付けないため）
+        if (f.type === 'single' || f.type === 'multi') {
+          field.options = (f.options ?? []).map(o => o.trim()).filter(o => o)
+        }
+        return field
+      }),
       updatedAt: serverTimestamp(),
     }
     if (isNew) {
