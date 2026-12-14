@@ -1,8 +1,9 @@
 export default defineNuxtRouteMiddleware((to) => {
   if (import.meta.server) return
 
-  // LIFF ページは認証不要（LINEユーザーがアクセスするため）
-  if (to.path.startsWith('/liff')) return
+  // LIFFページ・検索ページ・コンテンツ公開ページは認証不要
+  // （LINEユーザーや一般の閲覧者が直接アクセスするため）
+  if (to.path.startsWith('/liff') || to.path.startsWith('/search') || to.path.startsWith('/p/')) return
 
   const { user, loading } = useAuth()
 
